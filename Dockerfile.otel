@@ -1,0 +1,23 @@
+FROM ubuntu:20.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y \
+    openjdk-11-jre-headless \
+    wget \
+    ca-certificates
+
+# Download compatible versions (update these as needed)
+RUN wget https://github.com/open-telemetry/opentelemetry-java-contrib/releases/download/v1.32.0/opentelemetry-jmx-metrics.jar \
+    -O /opt/opentelemetry-java-contrib-jmx-metrics.jar
+
+RUN wget https://github.com/open-telemetry/opentelemetry-collector-releases/releases/download/v0.109.0/otelcol-contrib_0.109.0_linux_amd64.tar.gz \
+    && tar -xvzf otelcol-contrib_0.109.0_linux_amd64.tar.gz \
+    && mv otelcol-contrib /usr/local/bin/otelcontribcol \
+    && rm otelcol-contrib_0.109.0_linux_amd64.tar.gz
+
+ENV JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+
+EXPOSE 4317 4318 8888
+
+CMD ["/usr/local/bin/otelcontribcol", "--config=/etc/otelcol-contrib/config.yaml"]

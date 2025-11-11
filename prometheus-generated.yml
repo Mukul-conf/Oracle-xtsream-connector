@@ -1,0 +1,28 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Existing Control Center metrics
+  - job_name: 'confluent-platform'
+    static_configs:
+      - targets: ['broker:9101', 'connect:8083']
+    scrape_interval: 30s
+    
+  # OpenTelemetry Collector metrics
+  - job_name: 'otel-kafka-connect'
+    static_configs:
+      - targets: ['otel-collector:8889']
+    scrape_interval: 30s
+    metrics_path: /metrics
+
+    # Add this job to your existing prometheus.yml
+  - job_name: 'kafka-connect-jmx-metrics'
+    static_configs:
+      - targets: ['kafka-connect-jmx-exporter:8080']
+    scrape_interval: 30s
+    metrics_path: /metrics
+
+    
+  
+

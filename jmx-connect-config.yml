@@ -1,0 +1,47 @@
+hostPort: connect:9999
+ssl: false
+lowercaseOutputName: false
+lowercaseOutputLabelNames: false
+
+rules:
+# Kafka Connect connector metrics
+- pattern: 'kafka.connect<type=connector-metrics, connector=(.+)><>(.+)'
+  name: kafka_connect_connector_$2
+  labels:
+    connector: "$1"
+  type: GAUGE
+
+# Kafka Connect source task metrics  
+- pattern: 'kafka.connect<type=source-task-metrics, connector=(.+), task=(.+)><>(.+)'
+  name: kafka_connect_source_task_$3
+  labels:
+    connector: "$1"
+    task: "$2"
+  type: GAUGE
+
+# Kafka Connect worker metrics
+- pattern: 'kafka.connect<type=connect-worker-metrics><>(.+)'
+  name: kafka_connect_worker_$1
+  type: GAUGE
+
+# Oracle/Debezium streaming metrics
+- pattern: 'debezium.confluent.oracle<type=connector-metrics, context=streaming, server=(.+)><>(.+)'
+  name: debezium_oracle_streaming_$2
+  labels:
+    server: "$1"
+  type: GAUGE
+
+# Oracle/Debezium snapshot metrics  
+- pattern: 'debezium.confluent.oracle<type=connector-metrics, context=snapshot, server=(.+)><>(.+)'
+  name: debezium_oracle_snapshot_$2
+  labels:
+    server: "$1"
+  type: GAUGE
+
+# Task error metrics
+- pattern: 'kafka.connect<type=task-error-metrics, connector=(.+), task=(.+)><>(.+)'
+  name: kafka_connect_task_error_$3
+  labels:
+    connector: "$1"
+    task: "$2"
+  type: GAUGE

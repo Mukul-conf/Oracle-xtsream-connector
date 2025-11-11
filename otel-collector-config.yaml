@@ -1,0 +1,40 @@
+
+
+receivers:
+  jmx:
+    jar_path: /opt/opentelemetry-java-contrib-jmx-metrics.jar
+    endpoint: connect:9999
+    target_system: jvm,kafka,kafka-producer,kafka-consumer
+    collection_interval: 30s
+    log_level: info
+
+processors:
+  batch:
+    timeout: 1s
+    send_batch_size: 1024
+    
+  resource:
+    attributes:
+      - key: service.name
+        value: "kafka-connect-oracle-xstream"
+        action: upsert
+      - key: environment
+        value: "dev"
+        action: upsert
+
+exporters:
+  prometheus:
+    endpoint: "0.0.0.0:8889"
+    
+  debug:
+    verbosity: detailed
+
+service:
+  telemetry:
+    metrics:
+      address: ":8890"      
+  pipelines:
+    metrics:
+      receivers: [jmx]
+      processors: [resource, batch]
+      exporters: [prometheus, debug]
